@@ -12,4 +12,12 @@
 侧栏对接以 DeepSeek Harness 0.2.2-rc.5 为准。宿主界面改版后可能恢复原行为。
 插件在原生页面打开后切换页签，因此可能短暂显示上一次的页签。
 
+## 实拍截图
+
+「默认页签」选为「本地」。下次从侧栏打开「插件」时会进入该页签。
+
+![默认页签设为本地](docs/assets/screenshots/main-light.png)
+
+[深色模式主图](docs/assets/screenshots/main-dark.png)
+
 [项目文档](docs/README.md)

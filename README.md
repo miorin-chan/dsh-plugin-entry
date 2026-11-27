@@ -15,4 +15,13 @@ The sidebar integration was designed for DeepSeek Harness 0.2.2-rc.5.
 Other versions may open the stock page if its UI changes.
 The plugin switches the tab after the native panel opens, so the previous tab may appear briefly.
 
+## Screenshots
+
+The **Default tab** setting with **Local** selected for the next time you open **Plugins** from the sidebar.
+The screenshots show the Chinese UI.
+
+![Default tab set to Local](docs/assets/screenshots/main-light.png)
+
+[Main view in dark mode](docs/assets/screenshots/main-dark.png)
+
 [Project documentation](docs/README.md)
