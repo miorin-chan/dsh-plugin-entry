@@ -7,7 +7,14 @@ let registration: { id: string; factory(require: NodeRequire): any } | undefined
 Object.assign(globalThis, { window: { __ModuleLoader__: { load: (entry: typeof registration) => { registration = entry } } } })
 await import('../client.js')
 assert.equal(registration?.id, '@miorin/dsh-plugin-entry')
-const plugin = registration.factory(createRequire(import.meta.url))
+const req = createRequire(import.meta.url)
+const fakePrimitives = {
+  Button: () => null,
+  IconChevronDownOutlineRegular: () => null,
+  Menu: () => null,
+}
+const plugin = registration.factory((id: string) =>
+  id === '@deepseek-ai/dsh-client-ui-primitives' ? fakePrimitives : req(id))
 
 function fixture() {
   const data = new Map<string, string>()
