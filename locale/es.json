@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Pestaña inicial de complementos",
+    "description": "Elige qué pestaña se abre al pulsar Complementos en la barra lateral.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Aba inicial de plugins",
+    "description": "Escolha a aba que abre ao clicar em Plugins na barra lateral.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "插件页入口管理",
+    "description": "选择点击侧栏「插件」时打开的页签。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

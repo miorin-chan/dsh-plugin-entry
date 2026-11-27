@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plugins landing page",
+    "description": "Choose which tab opens from the Plugins button in the sidebar.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}

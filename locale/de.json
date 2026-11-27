@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Starttab für Plugins",
+    "description": "Wählt den Tab, der sich über „Plugins“ in der Seitenleiste öffnet.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

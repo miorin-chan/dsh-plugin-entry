@@ -1,0 +1,9 @@
+# 项目文档
+
+- [中文使用说明](../README.zh.md)涵盖安装、默认页签和兼容性。
+- [客户端入口](../src/client/index.ts)注册详情页设置和侧栏行为。
+- [侧栏适配](../src/client/landing.ts)隔离 DSH 尚未公开的页签切换。
+  宿主新增默认页签 API 后应替换此适配。
+- [回归测试](../test/client.test.mts)覆盖初次进入、重新进入、缺失页签、非侧栏导航、存储失败和停用清理。
+
+开发约定见 [AGENTS.md](../AGENTS.md) 与 [AGENTS.local.md](../AGENTS.local.md)。

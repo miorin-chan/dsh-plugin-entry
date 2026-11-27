@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Onglet d’accueil des extensions",
+    "description": "Choisissez l’onglet ouvert par le bouton Extensions dans la barre latérale.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}
