@@ -1,7 +1,6 @@
 {
   "name": "@miorin/dsh-plugin-entry",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "Choose which tab opens from the Plugins button in the sidebar.",
   "type": "module",
@@ -72,5 +71,17 @@
     "esbuild": "0.28.2",
     "react": "18.3.1",
     "typescript": "5.7.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miorin-chan/dsh-plugin-entry.git"
+  },
+  "homepage": "https://github.com/miorin-chan/dsh-plugin-entry#readme",
+  "bugs": {
+    "url": "https://github.com/miorin-chan/dsh-plugin-entry/issues"
   }
 }
