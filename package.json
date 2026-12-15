@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-plugin-entry",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "description": "Choose which tab opens from the Plugins button in the sidebar.",
   "type": "module",
