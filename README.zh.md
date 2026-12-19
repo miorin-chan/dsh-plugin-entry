@@ -16,8 +16,7 @@
 
 「默认页签」选为「本地」。下次从侧栏打开「插件」时会进入该页签。
 
-![默认页签设为本地](docs/assets/screenshots/main-light.png)
-
-[深色模式主图](docs/assets/screenshots/main-dark.png)
+<picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/main-dark.png"> <img
+width="798" alt="默认页签设为本地" src="docs/assets/screenshots/main-light.png"> </picture>
 
 [项目文档](docs/README.md)
