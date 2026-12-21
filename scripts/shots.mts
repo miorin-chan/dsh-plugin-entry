@@ -3,22 +3,22 @@ import { addSiblingPlugin, animationsSettled, byText, clickControl, openPackage,
 const name = '@miorin/dsh-plugin-entry'
 const setting = q('.dsh-entry-settings')
 const trigger = q('[data-dsh-plugin-entry-trigger]')
-const local = 'dsh-local-plugin-reload'
-const localTab = pluginTab(local)
+const search = 'dsh-plugin-search'
 
 const pilot: Pilot = {
-  async seed(fixture) { await addSiblingPlugin(fixture, 'dsh-local-plugin-reload') },
+  async seed(fixture) { await addSiblingPlugin(fixture, search) },
   scenes: [{
     id: 'main',
     async capture(page) {
       await openPackage(page, name)
       await page.waitFor(`(${trigger})?.dataset.value === 'installed'`)
+      // The illustration above the setting pushes the menu button down once it loads.
+      await page.waitFor(`[...document.querySelectorAll('[data-plugin-detail] img')].every(image => image.complete)`)
       await revealTarget(page, trigger)
       await clickControl(page, trigger, 'default tab menu')
       await page.waitFor(animationsSettled('document.querySelector(\'[role="menu"]\')?.parentElement ?? null'))
-      const localItem = byText('本地', '[role="menuitem"]')
-      await clickControl(page, localItem, 'select local plugins tab')
-      await page.waitFor(`(${trigger})?.dataset.value === '${local}' && (${setting})?.querySelector('[role="status"]')?.innerText === '已保存'`)
+      await clickControl(page, byText('搜索', '[role="menuitem"]'), 'select Search tab')
+      await page.waitFor(`(${trigger})?.dataset.value === '${search}' && (${setting})?.querySelector('[role="status"]')?.innerText === '已保存'`)
       await clickControl(page, q('[data-plugin-detail] button[aria-label="返回插件"]'), 'return to plugin list')
       await page.waitFor(`Boolean(${pluginTab('installed')})`)
       if (await page.eval(`(${pluginTab('installed')})?.getAttribute('aria-selected') !== 'true'`)) {
@@ -28,15 +28,15 @@ const pilot: Pilot = {
       await page.waitFor(`!(${pluginsPanel})`)
       await openPlugins(page)
       const landing = await page.waitFor(`(() => {
-        const tab = (${localTab});
-        return tab?.getAttribute('aria-selected') === 'true' && document.querySelector('.dsh-local-list')
+        const tab = (${pluginTab(search)});
+        return tab?.getAttribute('aria-selected') === 'true' && document.querySelector('.dsh-plugin-search')
           && { label: tab.innerText.trim(), selected: tab.getAttribute('aria-selected') };
       })()`)
       await clickControl(page, pluginTab('installed'), 'Installed plugins tab')
       await openPackage(page, name)
       const preference = await page.waitFor(`(() => {
         const button = (${trigger});
-        if (button?.dataset.value !== '${local}') return false;
+        if (button?.dataset.value !== '${search}') return false;
         const label = (${setting})?.querySelector('.knobs-title')?.innerText.trim();
         return { label, selected: button.innerText.trim() };
       })()`)

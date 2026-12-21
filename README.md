@@ -17,10 +17,10 @@ The plugin switches the tab after the native panel opens, so the previous tab ma
 
 ## Screenshots
 
-The **Default tab** setting with **Local** selected for the next time you open **Plugins** from the sidebar.
+The **Default tab** setting with **Search** selected for the next time you open **Plugins** from the sidebar.
 The screenshots show the Chinese UI.
 
 <picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/main-dark.png"> <img
-width="798" alt="Default tab set to Local" src="docs/assets/screenshots/main-light.png"> </picture>
+width="798" alt="Default tab set to Search" src="docs/assets/screenshots/main-light.png"> </picture>
 
 [Project documentation](docs/README.md)
