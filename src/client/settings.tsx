@@ -4,7 +4,7 @@ import type { PluginConfigViewProps } from '@deepseek-ai/dsh-client-ui-plugin-ma
 import { Button, IconChevronDownOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { KnobRow, KnobsPanel, type KnobFeedback } from '@miorin/dsh-plugin-knobs-ui'
-import { INSTALLED, readPreference, savePreference } from './landing.js'
+import { INSTALLED, UNIVERSE, readPreference, savePreference } from './landing.js'
 import type { LABELS } from './labels.js'
 
 type Labels = (key: keyof typeof LABELS.en) => string
@@ -22,7 +22,7 @@ export function makeSettings(locale: LocaleRuntime, slots: SlotRegistry, t: Labe
     useSyncExternalStore(subscribe, version)
     useSyncExternalStore(subscribeLocale, localeRevision)
     const id = useId()
-    const [preferred, setPreferred] = useState(() => readPreference(storage))
+    const [saved, setSaved] = useState(() => readPreference(storage))
     const [saveState, setSaveState] = useState<'idle' | 'saved' | 'error'>('idle')
     const [open, setOpen] = useState(false)
     const installed = installedLabel()
@@ -31,6 +31,7 @@ export function makeSettings(locale: LocaleRuntime, slots: SlotRegistry, t: Labe
       const label = typeof options.label === 'function' ? options.label() : options.label
       return [{ id: options.id, label: label || options.id }]
     })
+    const preferred = saved ?? (tabs.some(tab => tab.id === UNIVERSE) ? UNIVERSE : INSTALLED)
     const selectedTab = tabs.find(tab => tab.id === preferred)
     const unavailable = preferred !== INSTALLED && selectedTab === undefined
     const currentLabel = preferred === INSTALLED
@@ -39,10 +40,10 @@ export function makeSettings(locale: LocaleRuntime, slots: SlotRegistry, t: Labe
     const feedbackId = `${id}-status`
     const feedback: KnobFeedback | undefined = saveState === 'error'
       ? { id: feedbackId, text: t('error'), tone: 'alert' }
-      : saveState === 'saved'
-        ? { id: feedbackId, text: t('saved') }
-        : unavailable
-          ? { id: feedbackId, text: t('fallback').replace('{tab}', installed) }
+      : unavailable
+        ? { id: feedbackId, text: t('fallback').replace('{tab}', installed) }
+        : saveState === 'saved'
+          ? { id: feedbackId, text: t('saved') }
           : undefined
     const items = [
       { id: INSTALLED, label: installed },
@@ -70,7 +71,7 @@ export function makeSettings(locale: LocaleRuntime, slots: SlotRegistry, t: Labe
               if (next !== INSTALLED && !tabs.some(tab => tab.id === next)) return
               const success = savePreference(storage, next)
               setSaveState(success ? 'saved' : 'error')
-              if (success) setPreferred(next)
+              if (success) setSaved(next)
             }}
             anchor={
               <Button

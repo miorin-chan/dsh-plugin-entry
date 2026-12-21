@@ -31,6 +31,7 @@ function fixture() {
   let open = false
   let detail = false
   let localAvailable = true
+  let universeAvailable = true
   let selected = 'installed'
   const clicked: string[] = []
   const tab = (name: string) => ({
@@ -39,7 +40,8 @@ function fixture() {
     click: () => { clicked.push(name); selected = name },
   })
   const panel = { querySelector: () => detail ? null : {
-    querySelectorAll: () => [tab('installed'), ...(localAvailable ? [tab('local')] : []), tab('discover')],
+    querySelectorAll: () => [tab('installed'), ...(localAvailable ? [tab('local')] : []),
+      ...(universeAvailable ? [tab('dsh-atlas-universe')] : []), tab('discover')],
   } }
   const win = {
     localStorage,
@@ -91,8 +93,9 @@ function fixture() {
       queue.clear()
       for (const fn of callbacks) fn()
     },
-    open({ asDetail = false, current = 'installed', hasLocal = true } = {}) {
+    open({ asDetail = false, current = 'installed', hasLocal = true, hasUniverse = true } = {}) {
       active = true; open = true; detail = asDetail; selected = current; localAvailable = hasLocal
+      universeAvailable = hasUniverse
     },
     dispose() { for (const dispose of disposers.reverse()) dispose() },
     get listening() { return listener !== undefined },
@@ -131,12 +134,35 @@ test('missing tab falls back to Installed without rewriting the preference', () 
   assert.equal(readPreference(() => app.localStorage), 'local')
 })
 
-test('omitted preference selects Installed on reentry', () => {
+test('no saved choice follows Universe availability without writing a preference', () => {
+  for (const hasUniverse of [true, false]) {
+    const app = fixture()
+    app.click()
+    app.open({ current: 'discover', hasUniverse })
+    app.frame()
+    assert.deepEqual(app.clicked, [hasUniverse ? 'dsh-atlas-universe' : 'installed'])
+    assert.equal(readPreference(() => app.localStorage), null)
+  }
+})
+
+test('explicit Installed wins over an available Universe on reentry', () => {
   const app = fixture()
+  savePreference(() => app.localStorage, 'installed')
   app.click()
   app.open({ current: 'discover' })
   app.frame()
   assert.deepEqual(app.clicked, ['installed'])
+  assert.equal(readPreference(() => app.localStorage), 'installed')
+})
+
+test('disabled Universe falls back to Installed and retains an explicit Universe choice', () => {
+  const app = fixture()
+  savePreference(() => app.localStorage, 'dsh-atlas-universe')
+  app.click()
+  app.open({ current: 'local', hasUniverse: false })
+  app.frame()
+  assert.deepEqual(app.clicked, ['installed'])
+  assert.equal(readPreference(() => app.localStorage), 'dsh-atlas-universe')
 })
 
 test('other entry points, fake clicks, and clicks while already active do not redirect', () => {

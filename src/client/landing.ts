@@ -1,10 +1,12 @@
-/** DSH 0.2.2-rc.5 UI adapter. It neither replaces the sidebar button nor accesses the navigation store. */
+/** Sidebar adapter for DSH 0.3.0-rc.4. */
 export const INSTALLED = 'installed'
+export const UNIVERSE = 'dsh-atlas-universe'
 const STORAGE_KEY = '@miorin/dsh-plugin-entry/default-tab'
 
-export function readPreference(storage: () => Storage): string {
+/** Only an unset preference follows the available tabs. Never persist the inferred default. */
+export function readPreference(storage: () => Storage): string | null {
   try {
-    return storage().getItem(STORAGE_KEY) || INSTALLED
+    return storage().getItem(STORAGE_KEY) || null
   } catch {
     return INSTALLED
   }
@@ -22,7 +24,7 @@ export function savePreference(storage: () => Storage, id: string): boolean {
 interface LandingOptions {
   pluginLabel(): string
   navigationLabel(): string
-  targetTab(): string
+  targetTab(): string | null
 }
 
 /** Only accept the native sidebar launcher's inactive → active click. */
@@ -63,7 +65,8 @@ export function listenForLanding(win: Window, options: LandingOptions): () => vo
       const installed = tabs[0]
       if (installed === undefined || !installed.id.endsWith(`-${INSTALLED}`)) return
       const prefix = installed.id.slice(0, -INSTALLED.length)
-      const desired = tabs.find(tab => tab.id === prefix + options.targetTab()) ?? installed
+      const targetId = prefix + (options.targetTab() ?? UNIVERSE)
+      const desired = tabs.find(tab => tab.id === targetId && !tab.disabled) ?? installed
       if (!desired.disabled && desired.getAttribute('aria-selected') === 'false') desired.click()
     }
     frame = win.requestAnimationFrame(() => apply(true))
