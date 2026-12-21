@@ -11,8 +11,7 @@ If the selected tab is unavailable, the sidebar opens **Installed** until that t
 Manual tab changes and links to plugin details are unaffected.
 
 Build the source checkout with `pnpm install`, then select this directory from **Plugins → Add plugin**.
-The sidebar integration was verified with DeepSeek Harness 0.3.0-rc.4.
-Other versions may open the stock page if its UI changes.
+If the host sidebar UI changes, the entry may fall back to opening the stock page.
 The plugin switches the tab after the native panel opens, so the previous tab may appear briefly.
 
 ## Screenshots
