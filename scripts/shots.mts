@@ -25,7 +25,7 @@ const pilot: Pilot = {
         return { label, selected: button.innerText.trim() };
       })()`)
       // The detail Markdown and its preview arrive after the setting has mounted.
-      await page.waitFor(`document.querySelector('[data-plugin-detail] img[alt^="默认页签"]')?.naturalWidth > 0`)
+      await page.waitFor(`document.querySelector('[data-plugin-detail] img[alt^="默认标签页"]')?.naturalWidth > 0`)
       await revealTarget(page, setting)
       return { finder: setting, padding: 18, isolate: true, witness: { preference, landing } }
     },
