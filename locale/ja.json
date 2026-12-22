@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "プラグインの開始タブ",
-    "description": "サイドバーの「プラグイン」から開くタブを選べます。",
-    "detail": "docs/DETAIL.ja.md"
+    "description": "サイドバーの「プラグイン」から開くタブを選べます。"
   }
 }

@@ -1,7 +1,6 @@
 {
   "meta": {
-    "title": "Onglet d’accueil des extensions",
-    "description": "Choisissez l’onglet ouvert par le bouton Extensions dans la barre latérale.",
-    "detail": "docs/DETAIL.fr.md"
+    "title": "Onglet d’accueil des plugins",
+    "description": "Choisissez l’onglet qu’ouvre le bouton Plugins de la barre latérale."
   }
 }
