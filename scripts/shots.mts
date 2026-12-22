@@ -13,7 +13,7 @@ const pilot: Pilot = {
       await openPlugins(page)
       const landing = await page.waitFor(`(() => {
         const tab = (${pluginTab(universe)});
-        return tab?.getAttribute('aria-selected') === 'true' && document.querySelector('.uv-browser')
+        return tab?.getAttribute('aria-selected') === 'true' && document.querySelector('.uv-list')
           && { label: tab.innerText.trim(), selected: tab.getAttribute('aria-selected') };
       })()`)
       await clickControl(page, pluginTab('installed'), 'Installed plugins tab')
@@ -24,8 +24,8 @@ const pilot: Pilot = {
         const label = (${setting})?.querySelector('.knobs-title')?.innerText.trim();
         return { label, selected: button.innerText.trim() };
       })()`)
-      // The detail Markdown and its preview arrive after the setting has mounted.
-      await page.waitFor(`document.querySelector('[data-plugin-detail] img[alt^="默认标签页"]')?.naturalWidth > 0`)
+      // The detail Markdown arrives after the setting has mounted.
+      await page.waitFor(`!!document.querySelector('[data-plugin-detail] a[href*="/dsh-plugin-entry/blob/"]')`)
       await revealTarget(page, setting)
       return { finder: setting, padding: 18, isolate: true, witness: { preference, landing } }
     },

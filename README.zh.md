@@ -17,6 +17,6 @@
 启用万物且还未选择入口时，「默认标签页」显示「万物」。
 
 <picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/main-dark.png"> <img
-width="798" alt="默认标签页为万物" src="docs/assets/screenshots/main-light.png"> </picture>
+width="797" alt="默认标签页为万物" src="docs/assets/screenshots/main-light.png"> </picture>
 
 [项目文档](docs/README.md)

@@ -20,6 +20,6 @@ The **Default tab** setting shows **Universe** before you make a choice.
 The screenshots show the Chinese UI.
 
 <picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/main-dark.png"> <img
-width="798" alt="Universe as the default tab" src="docs/assets/screenshots/main-light.png"> </picture>
+width="797" alt="Universe as the default tab" src="docs/assets/screenshots/main-light.png"> </picture>
 
 [Project documentation](docs/README.md)
