@@ -7,4 +7,4 @@
   宿主新增默认标签页 API 后应替换此适配。
 - [回归测试](../test/client.test.mts)覆盖初次进入、重新进入、缺失标签页、非侧栏导航、存储失败和停用清理。
 
-开发约定见 [AGENTS.md](../AGENTS.md) 与 [AGENTS.local.md](../AGENTS.local.md)。
+开发约定见 [AGENTS.md](../AGENTS.md)。
