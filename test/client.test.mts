@@ -1,30 +1,20 @@
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
 import { test } from 'node:test'
+import {
+  assertEightLocaleParity,
+  createMemoryStorage,
+  createTestContext,
+  loadClientBundle,
+} from '@miorin/dsh-plugin-test-kit'
 import { readPreference, savePreference } from '../src/client/landing.ts'
 
-let registration: { id: string; factory(require: NodeRequire): any } | undefined
-Object.assign(globalThis, { window: { __ModuleLoader__: { load: (entry: typeof registration) => { registration = entry } } } })
-await import('../client.js')
-assert.equal(registration?.id, '@miorin/dsh-plugin-entry')
-const req = createRequire(import.meta.url)
-const fakePrimitives = {
-  Button: () => null,
-  IconChevronDownOutlineRegular: () => null,
-  Menu: () => null,
-}
-const plugin = registration.factory((id: string) =>
-  id === '@deepseek-ai/dsh-client-ui-primitives' ? fakePrimitives : req(id))
+const { plugin } = loadClientBundle(new URL('../client.js', import.meta.url), {
+  expectedId: '@miorin/dsh-plugin-entry',
+})
 
 function fixture() {
-  const data = new Map<string, string>()
-  const localStorage = {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => data.set(key, value),
-  } as Storage
+  const localStorage = createMemoryStorage()
   const queue = new Map<number, () => void>()
-  const disposers: (() => void)[] = []
-  const registrations = new Set<string>()
   let nextFrame = 0
   let listener: ((e: object) => void) | undefined
   let active = false
@@ -57,29 +47,17 @@ function fixture() {
       querySelector: () => open ? panel : null,
     },
   }
-  const context = {
-    effect: (install: () => () => void) => disposers.push(install()),
-    locale: {
-      register(namespace: string, labels: object) {
-        assert.equal(Object.keys(labels).length, 8)
-        registrations.add(namespace)
-        return () => registrations.delete(namespace)
-      },
-      bind: () => (key: string) => ({ panel: 'Plugins', 'panels.label': 'Panels' }[key] ?? key),
-    },
-    slots: {
-      inject: (_: string, register: () => () => void) => register(),
-      register({ name, key }: { name: string; key: string }) {
-        assert.equal(name, 'plugins.bundle.config')
-        registrations.add(key)
-        return () => registrations.delete(key)
-      },
-    },
-  }
-  Object.assign(globalThis, { window: win })
-  plugin.apply(context)
+  const ctx = createTestContext({ activeLocale: 'en' })
+  const releaseHostLocales = [
+    ctx.locale.register('pluginManager', { en: { panel: 'Plugins', installedTab: 'Installed' } }),
+    ctx.locale.register('sidebar', { en: { 'panels.label': 'Panels' } }),
+  ]
+  const prevWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { value: win, configurable: true, writable: true })
+  plugin.apply(ctx)
+  assertEightLocaleParity(ctx.locale.getNamespace('dsh-plugin-entry'))
   return {
-    clicked, registrations, localStorage,
+    clicked, ctx, localStorage,
     click({ label = 'Plugins', navigation = 'Panels', trusted = true } = {}) {
       const button = {
         isConnected: true,
@@ -97,7 +75,15 @@ function fixture() {
       active = true; open = true; detail = asDetail; selected = current; localAvailable = hasLocal
       universeAvailable = hasUniverse
     },
-    dispose() { for (const dispose of disposers.reverse()) dispose() },
+    dispose() {
+      ctx.disposeSync()
+      if (prevWindow !== undefined) Object.defineProperty(globalThis, 'window', prevWindow)
+      else Reflect.deleteProperty(globalThis, 'window')
+    },
+    assertClean() {
+      for (const release of releaseHostLocales) release()
+      ctx.assertClean()
+    },
     get listening() { return listener !== undefined },
   }
 }
@@ -193,18 +179,22 @@ test('does not switch a details view or override a later manual click', () => {
 test('unload removes the settings and launcher and cancels pending navigation', () => {
   const app = fixture()
   savePreference(() => app.localStorage, 'local')
-  assert.deepEqual([...app.registrations], ['dsh-plugin-entry', '@miorin/dsh-plugin-entry'])
+  assert.equal(app.ctx.locale.hasNamespace('dsh-plugin-entry'), true)
+  assert.equal(app.ctx.slots.require('plugins.bundle.config').options.key, '@miorin/dsh-plugin-entry')
   app.click()
   app.dispose()
   app.open()
   app.frame()
   assert.deepEqual(app.clicked, [])
-  assert.equal(app.registrations.size, 0)
+  assert.equal(app.ctx.locale.hasNamespace('dsh-plugin-entry'), false)
+  assert.equal(app.ctx.slots.size, 0)
+  app.assertClean()
   assert.equal(app.listening, false)
 })
 
 test('blocked browser storage does not pretend a preference was saved', () => {
-  const blocked = () => { throw new Error('blocked browser storage') }
-  assert.equal(savePreference(blocked, 'local'), false)
-  assert.equal(readPreference(blocked), 'installed')
+  const blocked = createMemoryStorage()
+  blocked.setBlocked(true)
+  assert.equal(savePreference(() => blocked, 'local'), false)
+  assert.equal(readPreference(() => blocked), 'installed')
 })
